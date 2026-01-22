@@ -5,10 +5,11 @@ import pytest
 
 from pathlib import Path
 from pelican.load import load_note
+from pelican.models import Note
 
 def test_load_note_test_mode(capsys):
     """Verify load_note prints correctly in test mode."""
-    note = {"title": "Test Note", "body": "This is the body."}
+    note = Note(title="Test Note", content="This is the body.")
 
     load_note(note, output_dir="STDOUT")
 
@@ -19,7 +20,7 @@ def test_load_note_test_mode(capsys):
 
 def test_load_note_file_output(tmp_path: Path):
     """Verify load_note writes a file when not in test mode."""
-    note = {"title": "Test Dummy", "body": "This is a test dummy, dummy."}
+    note = Note(title="Test Dummy", content="This is a test dummy, dummy.")
 
     load_note(note, output_dir=str(tmp_path))
 
@@ -28,7 +29,5 @@ def test_load_note_file_output(tmp_path: Path):
     assert expected_file.exists()
 
     content = expected_file.read_text(encoding="utf-8")
-    # assert "# My/Invalid:Title*" not in content  # title in file is unsanitized
-    # assert "# My_Invalid_Title_" not in content  # sanitized not used in heading
-    # assert "# My/Invalid:Title*" not in content  # heading is the original title
+    assert "# Test Dummy" in content
     assert "This is a test dummy, dummy." in content
